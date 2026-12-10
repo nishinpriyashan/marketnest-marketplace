@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MarketNest – Multi-Vendor E-Commerce Marketplace
 
-## Getting Started
+> **Tagline:** Everything You Need, All in One Marketplace.
 
-First, run the development server:
+A scalable, production-oriented multi-vendor e-commerce marketplace inspired by Shopify and Daraz, built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **shadcn/ui**, and **Firebase** (Auth, Firestore, Cloud Storage, Cloud Functions, App Check, FCM).
+
+---
+
+## 1. Prerequisites
+
+- **Node.js LTS** (tested on `v24.18.0`)
+- **npm** (`11.x+`)
+- **Git** (`2.x+`)
+- **Java JDK 21** (required for Firebase Emulator Suite)
+- **Firebase CLI** (`npm install -g firebase-tools`, tested on `15.29.0`)
+
+---
+
+## 2. Project Installation
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Install root Next.js dependencies
+npm install
+
+# Install Cloud Functions dependencies
+cd functions && npm install && cd ..
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 3. Firebase Project & Environment Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a project in the [Firebase Console](https://console.firebase.google.com/).
+2. Enable **Authentication** (Email/Password and Google provider).
+3. Create a **Cloud Firestore** database and **Cloud Storage** bucket.
+4. Register a **Web App** in Project Settings to obtain your `NEXT_PUBLIC_FIREBASE_*` keys.
+5. Generate a **Service Account** key (Project Settings -> Service Accounts) for `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` (server-side only).
+6. Copy `.env.example` to `.env.local` and fill in your credentials:
 
-## Learn More
+```bash
+cp .env.example .env.local
+```
 
-To learn more about Next.js, take a look at the following resources:
+> **Security Note:** Never commit `.env.local` or service account JSON files to Git.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 4. Local Development
 
-## Deploy on Vercel
+### Start Firebase Emulator Suite
+```bash
+firebase emulators:start
+```
+Emulator UI will be available at `http://127.0.0.1:4000`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Start Next.js Development Server
+```bash
+npm run dev
+```
+Open `http://localhost:3000`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## 5. Verification & Testing Commands
+
+```bash
+npm run typecheck   # TypeScript type checking
+npm run lint        # ESLint checks
+npm run test        # Vitest unit & integration tests
+npm run build       # Production Next.js build
+```
+
+---
+
+## 6. Documentation
+
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Firestore Database Schema](docs/DATABASE_SCHEMA.md)
+- [Security & Permissions](docs/SECURITY_AND_PERMISSIONS.md)
+- [API & Cloud Functions Reference](docs/API_AND_FUNCTIONS.md)
+- [Production Deployment Guide](docs/DEPLOYMENT.md)
+- [12-Phase Implementation Roadmap](docs/ROADMAP.md)
+- [Development Progress Log](docs/DEVELOPMENT_PROGRESS.md)
