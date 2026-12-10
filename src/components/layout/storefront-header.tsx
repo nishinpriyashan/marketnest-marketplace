@@ -115,30 +115,32 @@ export function StorefrontHeader() {
         >
           <div
             className={cn(
-              "mx-auto flex max-w-7xl items-center gap-3 md:gap-6 px-4 transition-all duration-300",
-              scrolled ? "py-2.5" : "py-3.5"
+              "mx-auto flex max-w-7xl items-center justify-between gap-2 md:gap-6 px-3 sm:px-4 transition-all duration-300",
+              scrolled ? "py-2" : "py-2.5 md:py-3.5"
             )}
           >
-            {/* Mobile Hamburger */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 hover:bg-white/15 transition-colors"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Mobile Hamburger */}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                className="md:hidden flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 hover:bg-white/15 transition-colors"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
 
-            {/* Brand Logo */}
-            <Link href="/" className="flex items-center shrink-0 group">
-              <BrandLogo
-                size={scrolled ? "sm" : "md"}
-                className="group-hover:scale-[1.03] transition-transform"
-              />
-            </Link>
+              {/* Brand Logo */}
+              <Link href="/" className="flex items-center shrink-0 group">
+                <BrandLogo
+                  size={scrolled ? "sm" : "md"}
+                  className="h-8 md:h-11 group-hover:scale-[1.03] transition-transform"
+                />
+              </Link>
+            </div>
 
-            {/* Center Pill Search Bar */}
-            <div ref={searchRef} className="relative flex-1 max-w-2xl mx-auto">
+            {/* Center Pill Search Bar (Desktop & Tablet) */}
+            <div ref={searchRef} className="hidden md:block relative flex-1 max-w-2xl mx-auto">
               <form
                 onSubmit={handleSearchSubmit}
                 className="relative flex items-center rounded-full bg-white/95 text-foreground shadow-sm transition-all duration-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/70 focus-within:shadow-[0_0_24px_rgba(37,99,235,0.35)]"
@@ -424,6 +426,30 @@ export function StorefrontHeader() {
           <Suspense fallback={<div className="hidden md:block h-10 border-t border-white/10" />}>
             <CategoryNavbar compact={scrolled} />
           </Suspense>
+
+          {/* Mobile Full-Width Search Row */}
+          <div className="md:hidden px-3 pb-2.5 pt-0.5">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="relative flex items-center rounded-full bg-white/95 text-foreground shadow-sm focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/70"
+            >
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search products, brands, and stores..."
+                aria-label="Mobile search products"
+                className="h-9 w-full bg-transparent pl-4 pr-10 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Submit mobile search"
+                className="absolute right-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-white"
+              >
+                <Search className="h-3.5 w-3.5" />
+              </button>
+            </form>
+          </div>
         </div>
       </div>
 

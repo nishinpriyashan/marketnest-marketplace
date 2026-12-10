@@ -1,33 +1,40 @@
 "use client";
 
 import { useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import {
-  ContactShadows,
-  Environment,
-  Float,
-  RoundedBox,
-  Sparkles,
-} from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Environment, Float, RoundedBox, Sparkles } from "@react-three/drei";
 import type * as THREE from "three";
 
 function ProductComposition() {
   const groupRef = useRef<THREE.Group>(null);
+  const { viewport } = useThree();
+  const isCompact = viewport.width < 4.5;
+  const scale = isCompact ? 0.78 : 1;
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     if (!groupRef.current) return;
-    const targetX = (state.pointer.y * Math.PI) / 16;
-    const targetY = (state.pointer.x * Math.PI) / 10;
-    groupRef.current.rotation.x += (targetX - groupRef.current.rotation.x) * 0.05;
-    groupRef.current.rotation.y += (targetY - groupRef.current.rotation.y) * 0.05;
+    const dt = Math.min(delta, 0.05);
+    const smooth = 1 - Math.exp(-5 * dt);
+
+    // Only apply pointer parallax on desktop fine pointers to avoid mobile touch jitter
+    const hasFinePointer =
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: fine)").matches;
+
+    const targetX = hasFinePointer ? (state.pointer.y * Math.PI) / 18 : 0;
+    const targetY = hasFinePointer ? (state.pointer.x * Math.PI) / 12 : 0;
+
+    groupRef.current.rotation.x +=
+      (targetX - groupRef.current.rotation.x) * smooth;
+    groupRef.current.rotation.y +=
+      (targetY - groupRef.current.rotation.y) * smooth;
   });
 
   return (
-    <group ref={groupRef} position={[0, -0.1, 0]}>
+    <group ref={groupRef} position={[0, -0.05, 0]} scale={scale}>
       {/* 1. Centerpiece: Flagship Electric-Blue Wireless Earbuds Pod */}
-      <Float speed={2} rotationIntensity={0.35} floatIntensity={0.55}>
-        <group position={[0.15, 0.15, 0.4]} rotation={[0.22, -0.45, 0.08]}>
-          {/* Lower Charging Case */}
+      <Float speed={1.5} rotationIntensity={0.2} floatIntensity={0.35}>
+        <group position={[0.1, 0.12, 0.4]} rotation={[0.22, -0.45, 0.08]}>
           <RoundedBox args={[1.65, 0.92, 0.88]} radius={0.32} smoothness={6}>
             <meshPhysicalMaterial
               color="#2563eb"
@@ -37,7 +44,6 @@ function ProductComposition() {
               clearcoatRoughness={0.12}
             />
           </RoundedBox>
-          {/* Open Lid */}
           <RoundedBox
             args={[1.62, 0.52, 0.84]}
             radius={0.28}
@@ -53,7 +59,6 @@ function ProductComposition() {
               clearcoatRoughness={0.1}
             />
           </RoundedBox>
-          {/* Left & Right Earbuds */}
           <mesh position={[-0.36, 0.46, 0.08]}>
             <cylinderGeometry args={[0.22, 0.24, 0.34, 24]} />
             <meshPhysicalMaterial
@@ -70,7 +75,6 @@ function ProductComposition() {
               clearcoat={1}
             />
           </mesh>
-          {/* Status LED */}
           <mesh position={[0, 0.1, 0.45]}>
             <sphereGeometry args={[0.035, 16, 16]} />
             <meshBasicMaterial color="#93c5fd" />
@@ -79,8 +83,8 @@ function ProductComposition() {
       </Float>
 
       {/* 2. Floating ProMax Titanium Smartphone */}
-      <Float speed={1.6} rotationIntensity={0.25} floatIntensity={0.45}>
-        <group position={[-1.45, 0.35, -0.35]} rotation={[0.15, 0.42, -0.14]}>
+      <Float speed={1.3} rotationIntensity={0.15} floatIntensity={0.3}>
+        <group position={[-1.4, 0.3, -0.35]} rotation={[0.15, 0.42, -0.14]}>
           <RoundedBox args={[0.92, 1.85, 0.1]} radius={0.12} smoothness={4}>
             <meshStandardMaterial
               color="#1e293b"
@@ -88,7 +92,6 @@ function ProductComposition() {
               roughness={0.2}
             />
           </RoundedBox>
-          {/* Glowing OLED Display */}
           <RoundedBox
             args={[0.84, 1.75, 0.02]}
             radius={0.09}
@@ -102,7 +105,6 @@ function ProductComposition() {
               roughness={0.1}
             />
           </RoundedBox>
-          {/* Accent Orange Camera Ring */}
           <mesh position={[0.2, 0.62, -0.06]}>
             <torusGeometry args={[0.11, 0.025, 16, 32]} />
             <meshStandardMaterial color="#ff8a00" metalness={0.7} roughness={0.2} />
@@ -111,8 +113,8 @@ function ProductComposition() {
       </Float>
 
       {/* 3. Floating Smartwatch Chrono */}
-      <Float speed={2.4} rotationIntensity={0.4} floatIntensity={0.6}>
-        <group position={[1.65, -0.3, -0.1]} rotation={[-0.2, -0.5, 0.18]}>
+      <Float speed={1.8} rotationIntensity={0.22} floatIntensity={0.35}>
+        <group position={[1.55, -0.25, -0.1]} rotation={[-0.2, -0.5, 0.18]}>
           <RoundedBox args={[0.68, 0.82, 0.16]} radius={0.18} smoothness={4}>
             <meshStandardMaterial
               color="#0f172a"
@@ -132,7 +134,6 @@ function ProductComposition() {
               emissiveIntensity={0.55}
             />
           </RoundedBox>
-          {/* Watch Band */}
           <RoundedBox
             args={[0.38, 1.45, 0.07]}
             radius={0.03}
@@ -144,20 +145,12 @@ function ProductComposition() {
       </Float>
 
       <Sparkles
-        count={45}
-        scale={[6, 3.5, 3]}
-        size={1.6}
-        speed={0.3}
-        opacity={0.45}
+        count={32}
+        scale={[5.5, 3, 2.5]}
+        size={1.4}
+        speed={0.2}
+        opacity={0.35}
         color="#93c5fd"
-      />
-      <ContactShadows
-        position={[0, -1.35, 0]}
-        opacity={0.45}
-        scale={8}
-        blur={2.4}
-        far={3}
-        color="#020617"
       />
     </group>
   );
@@ -166,12 +159,12 @@ function ProductComposition() {
 export default function Hero3DScene() {
   return (
     <Canvas
-      dpr={[1, 1.75]}
-      camera={{ position: [0, 0.25, 4.6], fov: 42 }}
-      gl={{ antialias: true, alpha: true }}
-      className="h-full w-full"
+      dpr={[1, 1.5]}
+      camera={{ position: [0, 0.2, 5.0], fov: 42 }}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      className="h-full w-full touch-pan-y"
     >
-      <ambientLight intensity={0.6} />
+      <ambientLight intensity={0.65} />
       <directionalLight position={[4, 6, 5]} intensity={1.8} color="#ffffff" />
       <pointLight position={[-4, -2, 3]} intensity={1.2} color="#3b82f6" />
       <pointLight position={[3, 2, -2]} intensity={0.9} color="#ff8a00" />
